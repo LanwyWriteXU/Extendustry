@@ -56,7 +56,8 @@ Extendustry/
 
 ## Documentation
 
-- [docs/DESIGN.md](docs/DESIGN.md) — goals, data model, layout, architecture, roadmap and conventions.
+- [docs/DESIGN.md](docs/DESIGN.md) — goals, data model, layout, architecture and conventions.
+- [docs/PLAN.md](docs/PLAN.md) — milestones, task breakdown and acceptance criteria.
 - [README_CN.md](README_CN.md) — 中文说明。
 
 ## License

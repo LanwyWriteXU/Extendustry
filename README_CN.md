@@ -56,7 +56,8 @@ Extendustry/
 
 ## 文档
 
-- [docs/DESIGN.md](docs/DESIGN.md) — 项目目标、数据模型、工作台布局、架构设计、功能规划与开发规范。
+- [docs/DESIGN.md](docs/DESIGN.md) — 项目目标、数据模型、工作台布局、架构设计与开发规范。
+- [docs/PLAN.md](docs/PLAN.md) — 里程碑、任务拆解与验收标准。
 - [README.md](README.md) — English README.
 
 ## 许可证
