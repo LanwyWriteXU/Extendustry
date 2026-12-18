@@ -1,6 +1,6 @@
-import { createTheme } from '@mui/material/styles';
+import { createTheme, type Theme } from '@mui/material/styles';
 
-export const buildTheme = (darkMode) =>
+export const buildTheme = (darkMode: boolean): Theme =>
   createTheme({
     palette: {
       mode: darkMode ? 'dark' : 'light',
@@ -26,7 +26,7 @@ export const buildTheme = (darkMode) =>
   });
 
 // 读取保存的深浅色设置
-export const readDarkMode = () => {
+export const readDarkMode = (): boolean => {
   try {
     return localStorage.getItem('extendustry-dark-mode') === 'true';
   } catch (error) {
@@ -35,7 +35,7 @@ export const readDarkMode = () => {
   }
 };
 
-export const saveDarkMode = (darkMode) => {
+export const saveDarkMode = (darkMode: boolean): void => {
   try {
     localStorage.setItem('extendustry-dark-mode', String(darkMode));
   } catch (error) {

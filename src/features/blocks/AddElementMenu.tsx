@@ -1,14 +1,20 @@
-import React, { useState } from 'react';
-import { Button, Menu, MenuItem, Tooltip } from '@mui/material';
+import { useState } from 'react';
+import { Button, Menu, MenuItem } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { ADDABLE_ELEMENT_TYPES } from './blockTypes';
+import type { ElementType } from '../project/types';
 
-function AddElementMenu({ onAdd, fullWidth = false }) {
+interface AddElementMenuProps {
+  onAdd: (type: ElementType) => void;
+  fullWidth?: boolean;
+}
+
+function AddElementMenu({ onAdd, fullWidth = false }: AddElementMenuProps) {
   const { t } = useLanguage();
-  const [anchorEl, setAnchorEl] = useState(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
-  const handleAdd = (type) => {
+  const handleAdd = (type: ElementType) => {
     setAnchorEl(null);
     onAdd(type);
   };

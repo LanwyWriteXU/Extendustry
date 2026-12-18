@@ -1,10 +1,16 @@
-import React from 'react';
 import { Paper, Typography, Box, TextField, Select, MenuItem, Stack } from '@mui/material';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { BLOCK_TYPE_LIST } from './blockTypes';
 import { validateOpcode } from './blockFactory';
+import type { Block, BlockType } from '../project/types';
 
-function BlockSettings({ block, blocks, onChange }) {
+interface BlockSettingsProps {
+  block: Block;
+  blocks: Block[];
+  onChange: (patch: Partial<Block>) => void;
+}
+
+function BlockSettings({ block, blocks, onChange }: BlockSettingsProps) {
   const { t } = useLanguage();
 
   const opcode = block.opcode || '';
@@ -48,7 +54,7 @@ function BlockSettings({ block, blocks, onChange }) {
           </Typography>
           <Select
             value={block.type}
-            onChange={(event) => onChange({ type: event.target.value })}
+            onChange={(event) => onChange({ type: event.target.value as BlockType })}
             fullWidth
             size="small"
             sx={{ mt: 0.5 }}
@@ -69,7 +75,9 @@ function BlockSettings({ block, blocks, onChange }) {
             <TextField
               type="number"
               value={block.branchCount}
-              onChange={(event) => onChange({ branchCount: Math.max(1, parseInt(event.target.value, 10) || 1) })}
+              onChange={(event) =>
+                onChange({ branchCount: Math.max(1, parseInt(event.target.value, 10) || 1) })
+              }
               fullWidth
               inputProps={{ min: 1 }}
               sx={{ mt: 0.5 }}

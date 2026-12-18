@@ -1,12 +1,12 @@
-import Blockly from 'blockly';
-import 'blockly/blocks';
-import 'blockly/javascript';
+import * as Blockly from 'blockly';
+import { FieldColour } from '@blockly/field-colour';
 import { BLOCK_TYPES } from '../blockTypes';
+import type { Block, BlockElement, DropdownOption } from '../../project/types';
 
 // 布尔值开启新的 ValueInput 分组，其余元素归入同一个 Input
-const groupElements = (elements) => {
-  const groups = [];
-  let current = [];
+const groupElements = (elements: BlockElement[]): BlockElement[][] => {
+  const groups: BlockElement[][] = [];
+  let current: BlockElement[] = [];
 
   elements.forEach((element) => {
     if (element.type === 'boolean') {
@@ -21,7 +21,9 @@ const groupElements = (elements) => {
   return groups;
 };
 
-const appendElementField = (input, element) => {
+type InputWithFields = ReturnType<Blockly.Block['appendDummyInput']>;
+
+const appendElementField = (input: InputWithFields, element: BlockElement): void => {
   switch (element.type) {
     case 'label':
       input.appendField(element.text);
@@ -32,24 +34,23 @@ const appendElementField = (input, element) => {
     case 'number':
       input.appendField(new Blockly.FieldNumber(element.defaultValue ?? 0), `FIELD_NUMBER_${element.id}`);
       break;
-    case 'dropdown':
-      input.appendField(
-        new Blockly.FieldDropdown(element.options?.length ? element.options : [['选项1', 'OPT1']]),
-        `FIELD_DROPDOWN_${element.id}`
-      );
+    case 'dropdown': {
+      const options: DropdownOption[] = element.options.length > 0 ? element.options : [['选项1', 'OPT1']];
+      input.appendField(new Blockly.FieldDropdown(options), `FIELD_DROPDOWN_${element.id}`);
       break;
+    }
     case 'colour':
-      input.appendField(new Blockly.FieldColour(element.defaultValue || '#ff0000'), `FIELD_COLOUR_${element.id}`);
+      input.appendField(new FieldColour(element.defaultValue || '#ff0000'), `FIELD_COLOUR_${element.id}`);
       break;
     default:
       break;
   }
 };
 
-// 将积木数据注册成 Blockly 积木类型
-const defineBlockType = (typeName, block, color) => {
+// 将积木数据注册成 Blockly 13 积木类型
+const defineBlockType = (typeName: string, block: Block, color: string): void => {
   Blockly.Blocks[typeName] = {
-    init() {
+    init(this: Blockly.Block) {
       this.setInputsInline(true);
 
       const meta = BLOCK_TYPES[block.type] || BLOCK_TYPES.COMMAND;
@@ -57,7 +58,7 @@ const defineBlockType = (typeName, block, color) => {
       if (meta.next) this.setNextStatement(true, null);
       if (meta.output) this.setOutput(true, meta.output);
 
-      groupElements(block.elements || []).forEach((group) => {
+      groupElements(block.elements).forEach((group) => {
         const booleanElement = group.find((element) => element.type === 'boolean');
 
         if (booleanElement) {
@@ -79,8 +80,8 @@ const defineBlockType = (typeName, block, color) => {
       } else if (block.type === 'LOOP') {
         this.appendStatementInput('BRANCH_0').setCheck(null);
         this.appendEndRowInput()
-          .setAlign(Blockly.ALIGN_RIGHT)
-          .appendField(new Blockly.FieldImage('./repeat.svg', 20, 20, { alt: '*', flipRtl: 'FALSE' }));
+          .setAlign(Blockly.inputs.Align.RIGHT)
+          .appendField(new Blockly.FieldImage('./repeat.svg', 20, 20, '*', undefined, false));
       }
 
       this.setColour(color);
@@ -90,8 +91,16 @@ const defineBlockType = (typeName, block, color) => {
   };
 };
 
+interface WorkspaceOptions {
+  readOnly?: boolean;
+  scale?: number;
+}
+
 // 创建 Blockly 工作区，readOnly 用于只读场景
-export const createWorkspace = (container, { readOnly = false, scale = 1 } = {}) => {
+export const createWorkspace = (
+  container: HTMLElement,
+  { readOnly = false, scale = 1 }: WorkspaceOptions = {}
+): Blockly.WorkspaceSvg => {
   const workspace = Blockly.inject(container, {
     renderer: 'zelos',
     theme: Blockly.Themes.Classic,
@@ -117,7 +126,12 @@ export const createWorkspace = (container, { readOnly = false, scale = 1 } = {})
 };
 
 // 将积木渲染到工作区
-export const renderBlock = (workspace, block, color, { center = false } = {}) => {
+export const renderBlock = (
+  workspace: Blockly.WorkspaceSvg,
+  block: Block,
+  color: string,
+  { center = false }: { center?: boolean } = {}
+): void => {
   const typeName = `extendustry_block_${block.id}`;
   defineBlockType(typeName, block, color);
 

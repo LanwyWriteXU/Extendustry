@@ -1,12 +1,19 @@
-import React from 'react';
 import Editor from '@monaco-editor/react';
 import { Paper, Box, Typography, Stack, Button, Chip } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { useFeedback } from '../../shared/feedback/FeedbackProvider';
 import { getBlockParams } from '../blocks/blockFactory';
+import type { Block } from '../project/types';
 
-function CodePanel({ block, darkMode, onChange, onReset }) {
+interface CodePanelProps {
+  block: Block;
+  darkMode: boolean;
+  onChange: (code: string) => void;
+  onReset: () => void;
+}
+
+function CodePanel({ block, darkMode, onChange, onReset }: CodePanelProps) {
   const { t } = useLanguage();
   const { confirm } = useFeedback();
   const params = getBlockParams(block);
@@ -41,7 +48,13 @@ function CodePanel({ block, darkMode, onChange, onReset }) {
             </Typography>
           ) : (
             params.map((param, index) => (
-              <Chip key={`${param.name}-${index}`} size="small" label={`${param.name}: ${param.jsType}`} variant="outlined" sx={{ height: 22 }} />
+              <Chip
+                key={`${param.name}-${index}`}
+                size="small"
+                label={`${param.name}: ${param.jsType}`}
+                variant="outlined"
+                sx={{ height: 22 }}
+              />
             ))
           )}
         </Stack>

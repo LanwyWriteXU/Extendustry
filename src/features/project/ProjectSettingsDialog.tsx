@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ChangeEvent } from 'react';
 import {
   Dialog,
   DialogTitle,
@@ -6,7 +6,6 @@ import {
   DialogActions,
   Button,
   TextField,
-  Select,
   MenuItem,
   Stack,
   Box,
@@ -18,18 +17,29 @@ import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { useFeedback } from '../../shared/feedback/FeedbackProvider';
 import { adjustColor } from '../../shared/utils/color';
 import { validateExtensionId } from './projectModel';
+import type { ExtensionSettings } from './types';
 
 const LICENSE_OPTIONS = ['MIT', 'Apache-2.0', 'GPL-3.0', 'BSD-3-Clause', 'MPL-2.0', 'Unlicense'];
 const ICON_SIZE_LIMIT = 100 * 1024;
 
-function ProjectSettingsDialog({ open, settings, onChange, onClose, onSave }) {
+type IconField = 'extensionIcon' | 'blockIcon';
+
+interface ProjectSettingsDialogProps {
+  open: boolean;
+  settings: ExtensionSettings;
+  onChange: (patch: Partial<ExtensionSettings>) => void;
+  onClose: () => void;
+  onSave: () => void;
+}
+
+function ProjectSettingsDialog({ open, settings, onChange, onClose, onSave }: ProjectSettingsDialogProps) {
   const { t } = useLanguage();
   const { notifyError } = useFeedback();
 
-  const update = (patch) => onChange({ ...settings, ...patch });
+  const update = (patch: Partial<ExtensionSettings>) => onChange(patch);
 
-  const handleIconUpload = (event, field) => {
-    const file = event.target.files[0];
+  const handleIconUpload = (event: ChangeEvent<HTMLInputElement>, field: IconField) => {
+    const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
 
@@ -43,7 +53,10 @@ function ProjectSettingsDialog({ open, settings, onChange, onClose, onSave }) {
     }
 
     const reader = new FileReader();
-    reader.onload = (loadEvent) => update({ [field]: loadEvent.target.result });
+    reader.onload = (loadEvent) => {
+      const result = String(loadEvent.target?.result || '');
+      update(field === 'extensionIcon' ? { extensionIcon: result } : { blockIcon: result });
+    };
     reader.readAsDataURL(file);
   };
 
@@ -59,7 +72,7 @@ function ProjectSettingsDialog({ open, settings, onChange, onClose, onSave }) {
     onSave();
   };
 
-  const renderIconField = (field, label, tip) => (
+  const renderIconField = (field: IconField, label: string, tip: string) => (
     <Box sx={{ flex: 1 }}>
       <Typography variant="body2" color="text.secondary" gutterBottom>
         {label}
@@ -93,7 +106,12 @@ function ProjectSettingsDialog({ open, settings, onChange, onClose, onSave }) {
             <input type="file" accept="image/*" hidden onChange={(event) => handleIconUpload(event, field)} />
           </Button>
           {settings[field] && (
-            <Button variant="outlined" color="error" size="small" onClick={() => update({ [field]: '' })}>
+            <Button
+              variant="outlined"
+              color="error"
+              size="small"
+              onClick={() => update(field === 'extensionIcon' ? { extensionIcon: '' } : { blockIcon: '' })}
+            >
               {t('settings.removeIcon')}
             </Button>
           )}

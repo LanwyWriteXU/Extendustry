@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Box, Paper, Typography, Stack, ThemeProvider, CssBaseline } from '@mui/material';
 import { LanguageProvider, useLanguage } from './shared/i18n/LanguageContext';
 import { FeedbackProvider, useFeedback } from './shared/feedback/FeedbackProvider';
@@ -49,7 +49,6 @@ function AppContent() {
           onNew={actions.newProject}
           onOpen={actions.openProject}
           onSave={actions.saveProject}
-          onSaveAs={() => actions.saveProject(true)}
           onExport={actions.exportProject}
           onOpenSettings={() => setSettingsOpen(true)}
           darkMode={darkMode}

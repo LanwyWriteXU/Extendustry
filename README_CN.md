@@ -13,16 +13,18 @@
 - 扩展设定：名称、ID、作者、协议、描述、颜色、图标
 - `.ext` 项目文件：新建 / 打开 / 保存 / 另存为，兼容旧版项目
 - 导出可直接运行的 Scratch 非沙盒扩展 `.js`
+- TypeScript（strict）+ Blockly 13 + React 18 + Vite 4
 - 中英文界面、深浅色主题
 
 ## 快速开始
 
-需要 Node.js 18+ 和 pnpm。
+需要 Node.js 22+ 和 pnpm。
 
 ```bash
 pnpm install
 pnpm dev      # 启动开发服务器
-pnpm build    # 构建到 online/
+pnpm typecheck # tsc --noEmit 类型检查
+pnpm build     # 先类型检查再构建到 online/
 pnpm preview  # 预览构建结果
 ```
 
@@ -47,6 +49,8 @@ Extendustry/
 │       ├── blocks/              # 积木库、积木设置、元素编辑、Blockly 预览
 │       └── code/                # 代码面板、代码模板、扩展生成
 ├── docs/DESIGN.md               # 项目设计、数据模型、布局、架构与路线图
+├── docs/PLAN.md                 # 里程碑与任务拆解
+├── docs/TODO.md                 # 当前执行清单
 ├── public/                      # 静态资源（Blockly 媒体、标题、循环图标）
 ├── online/                      # GitHub Pages 使用的构建产物
 ├── index.html
@@ -58,6 +62,7 @@ Extendustry/
 
 - [docs/DESIGN.md](docs/DESIGN.md) — 项目目标、数据模型、工作台布局、架构设计与开发规范。
 - [docs/PLAN.md](docs/PLAN.md) — 里程碑、任务拆解与验收标准。
+- [docs/TODO.md](docs/TODO.md) — 当前阶段执行清单。
 - [README.md](README.md) — English README.
 
 ## 许可证

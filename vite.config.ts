@@ -10,13 +10,13 @@ export default defineConfig({
   build: {
     outDir: 'online',
     assetsDir: 'assets',
-    chunkSizeWarningLimit: 800,
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom'],
           'mui-vendor': ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
-          'blockly-vendor': ['blockly', 'blockly/javascript'],
+          'blockly-vendor': ['blockly', '@blockly/field-colour'],
           'monaco-vendor': ['@monaco-editor/react'],
         },
       },

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Paper, Box, Typography, Stack, Button, IconButton, Tooltip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
@@ -6,13 +5,24 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import { useFeedback } from '../../shared/feedback/FeedbackProvider';
+import type { Block } from '../project/types';
 
-function BlockSidebar({ blocks, currentBlockId, color, onAdd, onSelect, onMove, onDelete }) {
+interface BlockSidebarProps {
+  blocks: Block[];
+  currentBlockId: string;
+  color: string;
+  onAdd: () => void;
+  onSelect: (id: string) => void;
+  onMove: (id: string, offset: number) => void;
+  onDelete: (id: string) => void;
+}
+
+function BlockSidebar({ blocks, currentBlockId, color, onAdd, onSelect, onMove, onDelete }: BlockSidebarProps) {
   const { t } = useLanguage();
   const { confirm } = useFeedback();
   const isLastBlock = blocks.length <= 1;
 
-  const handleDelete = async (block) => {
+  const handleDelete = async (block: Block) => {
     const confirmed = await confirm(t('library.deleteTitle'), t('library.deleteConfirm', { name: block.opcode }));
     if (confirmed) onDelete(block.id);
   };
@@ -70,7 +80,12 @@ function BlockSidebar({ blocks, currentBlockId, color, onAdd, onSelect, onMove, 
                     <Stack direction="row" spacing={0} onClick={(event) => event.stopPropagation()}>
                       <Tooltip title={t('library.moveUp')}>
                         <span>
-                          <IconButton size="small" disabled={index === 0} onClick={() => onMove(block.id, -1)} sx={{ p: 0.5 }}>
+                          <IconButton
+                            size="small"
+                            disabled={index === 0}
+                            onClick={() => onMove(block.id, -1)}
+                            sx={{ p: 0.5 }}
+                          >
                             <ArrowUpwardIcon sx={{ fontSize: 16 }} />
                           </IconButton>
                         </span>

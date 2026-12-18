@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import {
   Snackbar,
   Alert,
@@ -11,23 +11,43 @@ import {
 } from '@mui/material';
 import { useLanguage } from '../i18n/LanguageContext';
 
-const FeedbackContext = createContext(null);
+type Severity = 'success' | 'error';
 
-export const FeedbackProvider = ({ children }) => {
+interface FeedbackContextValue {
+  notifySuccess: (message: string) => void;
+  notifyError: (message: string) => void;
+  confirm: (title: string, message: string) => Promise<boolean>;
+}
+
+interface SnackbarState {
+  message: string;
+  severity: Severity;
+}
+
+interface ConfirmState {
+  title: string;
+  message: string;
+  resolve: (result: boolean) => void;
+}
+
+const FeedbackContext = createContext<FeedbackContextValue | null>(null);
+
+export const FeedbackProvider = ({ children }: { children: ReactNode }) => {
   const { t } = useLanguage();
-  const [snackbar, setSnackbar] = useState(null);
-  const [confirmState, setConfirmState] = useState(null);
+  const [snackbar, setSnackbar] = useState<SnackbarState | null>(null);
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
 
-  const notify = useCallback((message, severity = 'success') => {
-    setSnackbar({ message, severity });
+  const notifySuccess = useCallback((message: string) => {
+    setSnackbar({ message, severity: 'success' });
   }, []);
 
-  const notifySuccess = useCallback((message) => notify(message, 'success'), [notify]);
-  const notifyError = useCallback((message) => notify(message, 'error'), [notify]);
+  const notifyError = useCallback((message: string) => {
+    setSnackbar({ message, severity: 'error' });
+  }, []);
 
   // 返回 Promise<boolean>，用 await 获取用户选择
-  const confirm = useCallback((title, message) => {
-    return new Promise((resolve) => {
+  const confirm = useCallback((title: string, message: string) => {
+    return new Promise<boolean>((resolve) => {
       setConfirmState({
         title,
         message,
@@ -39,13 +59,15 @@ export const FeedbackProvider = ({ children }) => {
     });
   }, []);
 
-  const handleSnackbarClose = (event, reason) => {
+  const handleSnackbarClose = (_event: unknown, reason: string) => {
     if (reason === 'clickaway') return;
     setSnackbar(null);
   };
 
+  const value: FeedbackContextValue = { notifySuccess, notifyError, confirm };
+
   return (
-    <FeedbackContext.Provider value={{ notifySuccess, notifyError, confirm }}>
+    <FeedbackContext.Provider value={value}>
       {children}
 
       <Snackbar
@@ -54,7 +76,7 @@ export const FeedbackProvider = ({ children }) => {
         onClose={handleSnackbarClose}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
       >
-        <Alert severity={snackbar?.severity || 'info'} onClose={handleSnackbarClose} variant="filled">
+        <Alert severity={snackbar?.severity || 'info'} onClose={() => setSnackbar(null)} variant="filled">
           {snackbar?.message}
         </Alert>
       </Snackbar>
@@ -77,7 +99,7 @@ export const FeedbackProvider = ({ children }) => {
   );
 };
 
-export const useFeedback = () => {
+export const useFeedback = (): FeedbackContextValue => {
   const context = useContext(FeedbackContext);
   if (!context) throw new Error('useFeedback must be used within FeedbackProvider');
   return context;

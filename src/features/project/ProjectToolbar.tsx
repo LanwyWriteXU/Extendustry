@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -20,6 +20,19 @@ import Brightness7Icon from '@mui/icons-material/Brightness7';
 import { useLanguage } from '../../shared/i18n/LanguageContext';
 import logo from '../../../logo.svg';
 
+interface ProjectToolbarProps {
+  projectName: string;
+  dirty: boolean;
+  onProjectNameChange: (name: string) => void;
+  onNew: () => void | Promise<void>;
+  onOpen: () => void | Promise<void>;
+  onSave: (forceSaveAs: boolean) => void | Promise<void>;
+  onExport: () => void;
+  onOpenSettings: () => void;
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
+}
+
 function ProjectToolbar({
   projectName,
   dirty,
@@ -27,17 +40,16 @@ function ProjectToolbar({
   onNew,
   onOpen,
   onSave,
-  onSaveAs,
   onExport,
   onOpenSettings,
   darkMode,
   onToggleDarkMode,
-}) {
+}: ProjectToolbarProps) {
   const { t, language, setLanguage, supportedLanguages } = useLanguage();
-  const [fileMenuAnchor, setFileMenuAnchor] = useState(null);
-  const [languageMenuAnchor, setLanguageMenuAnchor] = useState(null);
+  const [fileMenuAnchor, setFileMenuAnchor] = useState<HTMLElement | null>(null);
+  const [languageMenuAnchor, setLanguageMenuAnchor] = useState<HTMLElement | null>(null);
 
-  const runFileAction = (action) => {
+  const runFileAction = (action: () => void | Promise<void>) => {
     setFileMenuAnchor(null);
     action();
   };
@@ -57,11 +69,7 @@ function ProjectToolbar({
           sx={{ height: 32, mr: 1 }}
         />
 
-        <Button
-          color="inherit"
-          onClick={(event) => setFileMenuAnchor(event.currentTarget)}
-          sx={{ px: 1.5 }}
-        >
+        <Button color="inherit" onClick={(event) => setFileMenuAnchor(event.currentTarget)} sx={{ px: 1.5 }}>
           {t('project.file')}
         </Button>
         <Menu

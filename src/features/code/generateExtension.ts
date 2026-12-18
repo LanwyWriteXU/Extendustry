@@ -1,9 +1,18 @@
 import { BLOCK_TYPES, PARAM_ELEMENT_TYPES } from '../blocks/blockTypes';
 import { adjustColor } from '../../shared/utils/color';
 import { buildFallbackCode } from './codeTemplate';
+import type { Block, DropdownOption, ExtensionSettings } from '../project/types';
+
+interface ScratchArgument {
+  type: string;
+  defaultValue?: string | number;
+  menu?: string;
+}
+
+type MenuMap = Record<string, { items: DropdownOption[] }>;
 
 // 转义 JS 字符串中的特殊字符
-const escapeString = (str) => {
+const escapeString = (str: string | undefined): string => {
   if (!str) return '';
   return String(str)
     .replace(/\\/g, '\\\\')
@@ -14,18 +23,18 @@ const escapeString = (str) => {
     .replace(/\f/g, '\\f');
 };
 
-const toClassName = (name) => {
+const toClassName = (name: string): string => {
   const cleaned = String(name || '').replace(/[^a-zA-Z0-9_$]/g, '');
   if (!cleaned) return 'CustomExtension';
   return /^[0-9]/.test(cleaned) ? `Extension${cleaned}` : cleaned;
 };
 
 // 生成积木显示文本，参数用 [name] 占位
-const buildBlockText = (block) => {
-  const elements = block.elements || [];
+const buildBlockText = (block: Block): string => {
+  const elements = block.elements;
 
   if (block.type === 'CONDITIONAL') {
-    const branches = [];
+    const branches: string[] = [];
     let current = '';
 
     elements.forEach((element) => {
@@ -51,10 +60,10 @@ const buildBlockText = (block) => {
 };
 
 // 生成 arguments 定义，同时收集下拉菜单
-const buildArguments = (block, menus) => {
-  const args = {};
+const buildArguments = (block: Block, menus: MenuMap): Record<string, ScratchArgument> => {
+  const args: Record<string, ScratchArgument> = {};
 
-  (block.elements || []).forEach((element) => {
+  block.elements.forEach((element) => {
     if (!PARAM_ELEMENT_TYPES.includes(element.type)) return;
 
     if (element.type === 'text') {
@@ -64,10 +73,10 @@ const buildArguments = (block, menus) => {
     } else if (element.type === 'dropdown') {
       args[element.name] = {
         type: 'Scratch.ArgumentType.STRING',
-        defaultValue: element.defaultValue || element.options?.[0]?.[1] || '',
+        defaultValue: element.defaultValue || element.options[0]?.[1] || '',
         menu: `${element.name}_menu`,
       };
-      menus[`${element.name}_menu`] = { items: element.options || [] };
+      menus[`${element.name}_menu`] = { items: element.options };
     } else if (element.type === 'colour') {
       args[element.name] = { type: 'Scratch.ArgumentType.COLOR', defaultValue: element.defaultValue || '#ff0000' };
     } else if (element.type === 'boolean') {
@@ -78,7 +87,7 @@ const buildArguments = (block, menus) => {
   return args;
 };
 
-const buildBlockDefinition = (block, menus) => {
+const buildBlockDefinition = (block: Block, menus: MenuMap): string => {
   const blockType = (BLOCK_TYPES[block.type] || BLOCK_TYPES.COMMAND).scratchType;
   const args = buildArguments(block, menus);
   const argsText = JSON.stringify(args, null, 2).replace(
@@ -101,7 +110,7 @@ const buildBlockDefinition = (block, menus) => {
   return lines.join('\n');
 };
 
-const buildMenus = (menus) => {
+const buildMenus = (menus: MenuMap): string => {
   const entries = Object.entries(menus);
   if (entries.length === 0) return '';
 
@@ -116,10 +125,10 @@ const buildMenus = (menus) => {
 };
 
 // 生成完整的 Scratch 非沙盒扩展代码
-export const generateExtensionCode = (settings, blocks) => {
-  if (!blocks || blocks.length === 0) return null;
+export const generateExtensionCode = (settings: ExtensionSettings, blocks: Block[]): string | null => {
+  if (blocks.length === 0) return null;
 
-  const menus = {};
+  const menus: MenuMap = {};
   const blockDefinitions = blocks.map((block) => buildBlockDefinition(block, menus)).join(',\n');
   const methods = blocks.map((block) => `    ${buildFallbackCode(block)}`).join('\n\n');
 
@@ -170,7 +179,7 @@ ${methods}
 })(Scratch);`;
 };
 
-export const downloadExtension = (settings, blocks) => {
+export const downloadExtension = (settings: ExtensionSettings, blocks: Block[]): boolean => {
   const code = generateExtensionCode(settings, blocks);
   if (!code) return false;
 

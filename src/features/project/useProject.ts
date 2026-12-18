@@ -12,6 +12,7 @@ import {
   resolveSaveHandle,
   writeProjectFile,
 } from './projectIO';
+import type { Block, ElementPatch, ElementType, ExtensionSettings, ProjectFile } from './types';
 
 // 项目状态与全部操作的统一入口
 export const useProject = () => {
@@ -25,32 +26,33 @@ export const useProject = () => {
     [state]
   );
 
-  const fileHandleRef = useRef(null);
+  const fileHandleRef = useRef<FileSystemFileHandle | null>(null);
 
-  const confirmDiscard = async () => {
+  const confirmDiscard = async (): Promise<boolean> => {
     if (!dirty) return true;
     return confirm(t('messages.unsavedTitle'), t('messages.unsavedConfirm'));
   };
 
-  const updateSettings = (patch) => dispatch({ type: 'settings/update', patch });
+  const updateSettings = (patch: Partial<ExtensionSettings>) => dispatch({ type: 'settings/update', patch });
 
   // 积木操作
   const addBlock = () => dispatch({ type: 'block/add', block: createBlock(t) });
-  const selectBlock = (id) => dispatch({ type: 'block/select', id });
-  const updateBlock = (patch) => dispatch({ type: 'block/update', patch });
-  const deleteBlock = (id) => dispatch({ type: 'block/delete', id });
-  const moveBlock = (id, offset) => dispatch({ type: 'block/move', id, offset });
-  const updateCode = (code) => dispatch({ type: 'block/update', patch: { code } });
+  const selectBlock = (id: string) => dispatch({ type: 'block/select', id });
+  const updateBlock = (patch: Partial<Block>) => dispatch({ type: 'block/update', patch });
+  const deleteBlock = (id: string) => dispatch({ type: 'block/delete', id });
+  const moveBlock = (id: string, offset: number) => dispatch({ type: 'block/move', id, offset });
+  const updateCode = (code: string) => dispatch({ type: 'block/update', patch: { code } });
 
   // 元素操作
-  const addElement = (type) => {
+  const addElement = (type: ElementType) => {
     const id = nextElementId(currentBlock.elements);
     dispatch({ type: 'element/add', element: createElement(type, id, t) });
   };
-  const updateElement = (index, patch) => dispatch({ type: 'element/update', index, patch });
-  const moveElement = (from, to) => dispatch({ type: 'element/move', from, to });
-  const removeElement = (index) => dispatch({ type: 'element/remove', index });
-  const resetElements = (label) => dispatch({ type: 'element/reset', label });
+  const updateElement = (index: number, patch: ElementPatch) =>
+    dispatch({ type: 'element/update', index, patch });
+  const moveElement = (from: number, to: number) => dispatch({ type: 'element/move', from, to });
+  const removeElement = (index: number) => dispatch({ type: 'element/remove', index });
+  const resetElements = (label: string) => dispatch({ type: 'element/reset', label });
 
   // 项目操作
   const newProject = async () => {
@@ -76,7 +78,7 @@ export const useProject = () => {
       dispatch({ type: 'project/load', settings: project.settings, blocks: project.blocks });
       notifySuccess(t('messages.projectLoaded'));
     } catch (error) {
-      if (error.name !== 'AbortError') {
+      if (error instanceof Error && error.name !== 'AbortError') {
         console.error('Failed to open project:', error);
         notifyError(`${t('messages.openFailed')}: ${error.message}`);
       }
@@ -93,7 +95,7 @@ export const useProject = () => {
 
     try {
       const handle = await resolveSaveHandle(forceSaveAs ? null : fileHandleRef.current, settings.extensionName);
-      const projectData = {
+      const projectData: ProjectFile = {
         version: PROJECT_VERSION,
         extensionName: settings.extensionName,
         extensionSettings: settings,
@@ -106,7 +108,7 @@ export const useProject = () => {
       dispatch({ type: 'project/saved', snapshot: snapshotOf(settings, blocks) });
       notifySuccess(t('messages.projectSaved'));
     } catch (error) {
-      if (error.name !== 'AbortError') {
+      if (error instanceof Error && error.name !== 'AbortError') {
         console.error('Failed to save project:', error);
         notifyError(`${t('messages.saveFailed')}: ${error.message}`);
       }

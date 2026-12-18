@@ -1,5 +1,5 @@
 // 调整十六进制颜色亮度
-export const adjustColor = (hex, amount) => {
+export const adjustColor = (hex: string, amount: number): string => {
   const normalized = String(hex || '').replace('#', '');
   if (!/^[0-9a-fA-F]{6}$/.test(normalized)) return hex;
 

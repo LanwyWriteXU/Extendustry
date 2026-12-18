@@ -13,16 +13,18 @@ A visual editor for Scratch extensions. Design blocks with live Blockly preview,
 - Extension settings: name, ID, author, license, description, colour, icons
 - `.ext` project files: new / open / save / save as, compatible with v1 projects
 - Export a Scratch unsandboxed extension `.js`
+- TypeScript (strict) + Blockly 13 + React 18 + Vite 4
 - Chinese / English UI and light / dark theme
 
 ## Quick Start
 
-Requires Node.js 18+ and pnpm.
+Requires Node.js 22+ and pnpm.
 
 ```bash
 pnpm install
 pnpm dev      # start dev server
-pnpm build    # build to online/
+pnpm typecheck # tsc --noEmit
+pnpm build     # typecheck then build to online/
 pnpm preview  # preview the build
 ```
 
@@ -47,6 +49,8 @@ Extendustry/
 │       ├── blocks/              # block library, designer, elements, Blockly preview
 │       └── code/                # code panel, template, extension generator
 ├── docs/DESIGN.md               # design, data model, architecture and roadmap
+├── docs/PLAN.md                 # milestones and task breakdown
+├── docs/TODO.md                 # current execution checklist
 ├── public/                      # static assets (Blockly media, titles, repeat icon)
 ├── online/                      # build output used by GitHub Pages
 ├── index.html
@@ -58,6 +62,7 @@ Extendustry/
 
 - [docs/DESIGN.md](docs/DESIGN.md) — goals, data model, layout, architecture and conventions.
 - [docs/PLAN.md](docs/PLAN.md) — milestones, task breakdown and acceptance criteria.
+- [docs/TODO.md](docs/TODO.md) — current execution checklist.
 - [README_CN.md](README_CN.md) — 中文说明。
 
 ## License

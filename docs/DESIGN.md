@@ -118,49 +118,55 @@
 
 ### 技术栈
 
-- React 18 + Vite 4
+- React 18 + Vite 4 + TypeScript 5（`strict`，`tsc --noEmit` 做类型检查）
 - MUI v7（界面组件与主题，统一 4px 小圆角）
-- Blockly（`zelos` 渲染器，积木预览）
+- Blockly 13.5.1（`zelos` 渲染器，积木预览）+ 官方插件 `@blockly/field-colour`
 - Monaco Editor（函数代码编辑）
+- 构建要求 Node.js 22+（Blockly 13 的最低要求）
+
+Blockly 13 约定：使用命名空间导入 `import * as Blockly from 'blockly'`（没有默认导出）；颜色字段由 `@blockly/field-colour` 提供；对齐使用 `Blockly.inputs.Align`；`FieldImage` 使用 13 的构造签名；不引入 `blockly/javascript` 生成器（导出由项目自己生成）。
 
 ### 目录结构
 
 ```
 src/
-├── main.jsx                      # React 入口
-├── App.jsx                       # 工作台布局与三栏装配
+├── main.tsx                      # React 入口
+├── App.tsx                       # 工作台布局与三栏装配
 ├── index.css                     # 全局基础样式
+├── vite-env.d.ts                 # Vite 客户端类型
 ├── app/
-│   └── theme.js                  # 主题生成、深浅色持久化
+│   └── theme.ts                  # 主题生成、深浅色持久化
 ├── shared/
 │   ├── i18n/
-│   │   ├── LanguageContext.jsx   # 语言上下文与 t()
-│   │   └── locales/{zh-CN,en-US}.js
+│   │   ├── LanguageContext.tsx   # 语言上下文与 t()
+│   │   └── locales/{zh-CN,en-US}.ts
 │   ├── feedback/
-│   │   └── FeedbackProvider.jsx  # 消息提示与 Promise 确认框
-│   └── utils/color.js            # 颜色亮度调整
+│   │   └── FeedbackProvider.tsx  # 消息提示与 Promise 确认框
+│   └── utils/color.ts            # 颜色亮度调整
 └── features/
     ├── project/
-    │   ├── projectModel.js       # 默认值、项目规范化、校验
-    │   ├── projectReducer.js     # 项目状态 reducer（唯一数据源）
-    │   ├── useProject.js         # 状态 + 操作 + 文件读写入口
-    │   ├── projectIO.js          # .ext 文件读写（File System Access API）
-    │   ├── ProjectToolbar.jsx    # 顶栏
-    │   └── ProjectSettingsDialog.jsx
+    │   ├── types.ts              # 积木、元素、设置、项目状态类型
+    │   ├── projectModel.ts       # 默认值、项目规范化、校验
+    │   ├── projectReducer.ts     # 项目状态 reducer（唯一数据源）
+    │   ├── useProject.ts         # 状态 + 操作 + 文件读写入口
+    │   ├── projectIO.ts          # .ext 文件读写（File System Access API）
+    │   ├── ProjectToolbar.tsx    # 顶栏
+    │   └── ProjectSettingsDialog.tsx
     ├── blocks/
-    │   ├── blockTypes.js         # 积木类型元数据与元素类型清单
-    │   ├── blockFactory.js       # 元素默认值、参数提取、校验
-    │   ├── BlockSidebar.jsx      # 左栏积木库
-    │   ├── BlockSettings.jsx     # 中栏积木设置
-    │   ├── ElementList.jsx       # 中栏元素列表与属性编辑
-    │   ├── AddElementMenu.jsx    # 添加元素菜单
+    │   ├── blockTypes.ts         # 积木类型元数据与元素类型清单
+    │   ├── blockFactory.ts       # 元素默认值、参数提取、校验
+    │   ├── BlockSidebar.tsx      # 左栏积木库
+    │   ├── BlockSettings.tsx     # 中栏积木设置
+    │   ├── ElementList.tsx       # 中栏元素列表与属性编辑
+    │   ├── AddElementMenu.tsx    # 添加元素菜单
     │   └── blockly/
-    │       ├── blockDefinition.js# Blockly 积木注册与渲染
-    │       └── BlockCanvas.jsx   # 通用预览组件
+    │       ├── blockDefinition.ts# Blockly 13 积木注册与渲染
+    │       └── BlockCanvas.tsx   # 通用预览组件
     └── code/
-        ├── codeTemplate.js       # 默认实现代码生成
-        ├── generateExtension.js  # 生成并下载扩展 JS
-        └── CodePanel.jsx         # 右栏代码面板
+        ├── codeTemplate.ts       # 默认实现代码生成
+        ├── generateExtension.ts  # 生成并下载扩展 JS
+        └── CodePanel.tsx         # 右栏代码面板
+```
 ```
 
 ### 数据流
@@ -179,8 +185,8 @@ src/
 约定：
 
 - 状态只存在 `useProject` 的 reducer 中，子组件通过 props 调用 action，不直接改数据、不写全局变量。
-- 积木预览与导出共用同一份积木模型，Blockly 类型注册集中在 `blockDefinition.js`。
-- 代码生成与界面解耦：`generateExtension.js`、`codeTemplate.js` 都是纯函数，方便测试。
+- 积木预览与导出共用同一份积木模型，Blockly 类型注册集中在 `blockDefinition.ts`。
+- 代码生成与界面解耦：`generateExtension.ts`、`codeTemplate.ts` 都是纯函数，方便测试。
 - 文案统一走 `t()`，不在组件里硬编码。
 
 ## 5. 功能规划
@@ -234,10 +240,13 @@ src/
 - 每次修改独立提交，提交信息说明改动点。
 - 注释写清楚意图即可，不写长难句和小作文。
 - 不污染全局对象；模块只导出纯函数、组件和工具。
+- 新增依赖/配置后先执行 `pnpm install`，提交 `pnpm-lock.yaml`。
+- 类型检查用 `pnpm typecheck`，构建用 `pnpm build`（先 `tsc --noEmit` 再打包）。
 - `online/` 是 GitHub Pages 的构建产物，发版前执行 `pnpm build` 再提交。
 
 ## 8. 文档维护
 
 - `README.md` / `README_CN.md`：项目简介、快速开始、目录说明。
 - `docs/PLAN.md`：里程碑、任务拆解、验收标准，并与项目 ToDo 对应。
+- `docs/TODO.md`：当前阶段执行清单，完成一项勾一项。
 - 本文档：设计、数据模型、布局、架构与原则，功能或结构变化时同步更新。

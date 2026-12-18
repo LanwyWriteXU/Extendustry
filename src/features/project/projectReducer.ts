@@ -1,9 +1,12 @@
+import type { Translator } from '../../shared/i18n/LanguageContext';
 import { DEFAULT_SETTINGS, createBlock } from './projectModel';
+import type { Block, ElementPatch, ExtensionSettings, ProjectState } from './types';
 
 // 只比较项目内容，savedAt 不参与
-export const snapshotOf = (settings, blocks) => JSON.stringify({ settings, blocks });
+export const snapshotOf = (settings: ExtensionSettings, blocks: Block[]): string =>
+  JSON.stringify({ settings, blocks });
 
-export const createInitialState = (t) => {
+export const createInitialState = (t: Translator): ProjectState => {
   const settings = { ...DEFAULT_SETTINGS };
   const blocks = [createBlock(t)];
   return {
@@ -14,7 +17,22 @@ export const createInitialState = (t) => {
   };
 };
 
-const updateCurrentBlock = (state, updater) => {
+export type ProjectAction =
+  | { type: 'project/load'; settings: ExtensionSettings; blocks: Block[] }
+  | { type: 'project/saved'; snapshot: string }
+  | { type: 'settings/update'; patch: Partial<ExtensionSettings> }
+  | { type: 'block/add'; block: Block }
+  | { type: 'block/select'; id: string }
+  | { type: 'block/update'; patch: Partial<Block> }
+  | { type: 'block/delete'; id: string }
+  | { type: 'block/move'; id: string; offset: number }
+  | { type: 'element/add'; element: Block['elements'][number] }
+  | { type: 'element/update'; index: number; patch: ElementPatch }
+  | { type: 'element/move'; from: number; to: number }
+  | { type: 'element/remove'; index: number }
+  | { type: 'element/reset'; label: string };
+
+const updateCurrentBlock = (state: ProjectState, updater: (block: Block) => Block): ProjectState => {
   const targetId = state.blocks.some((block) => block.id === state.currentBlockId)
     ? state.currentBlockId
     : state.blocks[0].id;
@@ -25,7 +43,7 @@ const updateCurrentBlock = (state, updater) => {
   };
 };
 
-export const projectReducer = (state, action) => {
+export const projectReducer = (state: ProjectState, action: ProjectAction): ProjectState => {
   switch (action.type) {
     case 'project/load': {
       const { settings, blocks } = action;
@@ -64,6 +82,7 @@ export const projectReducer = (state, action) => {
     case 'block/delete': {
       if (state.blocks.length <= 1) return state;
       const blocks = state.blocks.filter((block) => block.id !== action.id);
+      if (blocks.length === state.blocks.length) return state;
       const currentBlockId = action.id === state.currentBlockId ? blocks[0].id : state.currentBlockId;
       return { ...state, blocks, currentBlockId };
     }
@@ -87,7 +106,7 @@ export const projectReducer = (state, action) => {
       return updateCurrentBlock(state, (block) => ({
         ...block,
         elements: block.elements.map((element, index) =>
-          index === action.index ? { ...element, ...action.patch } : element
+          index === action.index ? ({ ...element, ...action.patch } as Block['elements'][number]) : element
         ),
       }));
 
