@@ -1,116 +1,63 @@
 # Extendustry
 
-A visual editor for creating Scratch extensions.
+A visual editor for Scratch extensions. Design blocks with live Blockly preview, write each block's implementation in a code editor, and export a ready-to-load extension file.
 
 ## Features
 
-- Visual block editor with drag-and-drop interface
-- Multiple element types: labels, text inputs, number inputs, dropdowns, color pickers, booleans, and statement branches
-- Project file management (save/load .ext files)
-- Internationalization support
-- Dark mode support
-- Real-time block preview using Blockly
-- Block library management
-- Extension configuration (name, ID, author, license, color, icons)
+- 7 block types: command, reporter, boolean, event, hat, loop, conditional
+- 7 element types: label, text, number, dropdown, colour, boolean, statement
+- Three-column workbench: block library, live designer, and code editor side by side
+- Real-time validation for opcode and element IDs
+- Block library: create, switch, reorder, delete
+- Monaco editor with parameters generated from block elements and a reset-template action
+- Extension settings: name, ID, author, license, description, colour, icons
+- `.ext` project files: new / open / save / save as, compatible with v1 projects
+- Export a Scratch unsandboxed extension `.js`
+- Chinese / English UI and light / dark theme
 
 ## Quick Start
 
-### Install Dependencies
+Requires Node.js 18+ and pnpm.
 
 ```bash
-npm install
-```
-
-### Development
-
-```bash
-npm run dev
-```
-
-### Build
-
-```bash
-npm run build
-```
-
-### Preview Build
-
-```bash
-npm run preview
+pnpm install
+pnpm dev      # start dev server
+pnpm build    # build to online/
+pnpm preview  # preview the build
 ```
 
 ## Usage
 
-### Creating Blocks
-
-1. Select block type (command, event, conditional, loop, reporter, boolean)
-2. Click "Add Element" to add elements to your block
-3. Configure element properties in the element list
-4. Preview your block in real-time
-
-### Project Management
-
-- **Save Project**: File > Save Project
-- **Save As**: File > Save As
-- **Open Project**: File > Open Project
-- **New Extension**: File > New Extension
-
-### Block Library
-
-Click the block library button in the toolbar to:
-- View all blocks in the current project
-- Switch between blocks
-- Manage the block list
-
-### Extension Settings
-
-Click the project settings button to:
-- Set extension name and ID
-- Add author information and license
-- Set description and color
-- Upload extension and block icons
+1. Use the left sidebar to manage blocks; click a block to edit it.
+2. In the middle column, set opcode / block type and add or reorder elements. The Blockly preview updates live.
+3. In the right column, edit the block implementation; "Reset Template" regenerates parameter declarations from current elements.
+4. Use Project Settings for name, ID, colour and icons.
+5. Save the `.ext` project from File > Save Project, and export the extension from File > Export Extension.
 
 ## Project Structure
 
 ```
 Extendustry/
 ├── src/
-│   ├── components/           # React components
-│   ├── contexts/             # React contexts
-│   ├── locales/              # Internationalization files
-│   ├── utils/                # Utility functions
-│   ├── App.jsx               # Main app component
-│   └── main.jsx              # React entry
-├── public/                   # Static assets
-├── online/                   # Build output
-├── index.html                # HTML template
-├── package.json              # Project config
-├── vite.config.js            # Vite config
-└── README.md                 # This file
+│   ├── App.jsx                  # workbench layout
+│   ├── app/                     # theme
+│   ├── shared/                  # i18n, feedback, utilities
+│   └── features/
+│       ├── project/             # state, reducer, file IO, toolbar, settings dialog
+│       ├── blocks/              # block library, designer, elements, Blockly preview
+│       └── code/                # code panel, template, extension generator
+├── docs/DESIGN.md               # design, data model, architecture and roadmap
+├── public/                      # static assets (Blockly media, titles, repeat icon)
+├── online/                      # build output used by GitHub Pages
+├── index.html
+├── vite.config.js
+└── package.json
 ```
 
-## Project File Format
+## Documentation
 
-Extendustry uses `.ext` format for project files:
-
-```json
-{
-  "version": "1.0",
-  "extensionName": "My Extension",
-  "extensionSettings": {
-    "extensionName": "My Extension",
-    "extensionId": "myExtension",
-    "author": "Extendustry",
-    "license": "MIT",
-    "description": "",
-    "color1": "#66CCFF",
-    "extensionIcon": "",
-    "blockIcon": ""
-  },
-  "blocks": [...],
-  "savedAt": "2026-03-07T..."
-}
-```
+- [docs/DESIGN.md](docs/DESIGN.md) — goals, data model, layout, architecture, roadmap and conventions.
+- [README_CN.md](README_CN.md) — 中文说明。
 
 ## License
 

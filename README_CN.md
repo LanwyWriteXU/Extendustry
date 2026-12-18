@@ -1,116 +1,63 @@
-# 扩展工坊[Extendustry]
+# Extendustry 扩展工坊
 
-一个用于创建 Scratch 扩展的可视化编辑器。
+一个可视化的 Scratch 扩展编辑器。用积木方式设计积木并实时预览，在编辑器里写积木实现，最后导出可直接被 Scratch 加载的扩展文件。
 
 ## 功能特性
 
-- 可视化积木编辑器，支持拖拽操作
-- 多种元素类型：标签、文本输入、数字输入、下拉菜单、颜色选择器、布尔值、语句分支
-- 项目文件管理（保存/加载 .ext 文件）
-- 国际化支持
-- 深色模式支持
-- 基于 Blockly 的实时积木预览
-- 积木库管理
-- 扩展配置（名称、ID、作者、许可证、颜色、图标）
+- 7 种积木类型：命令、报告、布尔、事件、帽子、循环、分支
+- 7 种元素类型：标签、文本、数字、下拉菜单、颜色、布尔值、分支
+- 三栏工作台：积木库、积木设计与预览、实现代码同屏展示
+- 操作码与元素 ID 实时校验
+- 积木库：新建、切换、上下排序、删除
+- Monaco 代码编辑器，自动列出参数，可一键重置代码模板
+- 扩展设定：名称、ID、作者、协议、描述、颜色、图标
+- `.ext` 项目文件：新建 / 打开 / 保存 / 另存为，兼容旧版项目
+- 导出可直接运行的 Scratch 非沙盒扩展 `.js`
+- 中英文界面、深浅色主题
 
 ## 快速开始
 
-### 安装依赖
+需要 Node.js 18+ 和 pnpm。
 
 ```bash
-npm install
+pnpm install
+pnpm dev      # 启动开发服务器
+pnpm build    # 构建到 online/
+pnpm preview  # 预览构建结果
 ```
 
-### 开发
+## 使用流程
 
-```bash
-npm run dev
-```
-
-### 构建
-
-```bash
-npm run build
-```
-
-### 预览构建
-
-```bash
-npm run preview
-```
-
-## 使用指南
-
-### 创建积木
-
-1. 选择积木类型（命令积木、事件积木、条件积木、循环积木、报告积木、布尔积木）
-2. 点击"添加元素"按钮添加元素
-3. 在元素列表中配置元素属性
-4. 实时预览积木效果
-
-### 项目管理
-
-- **保存项目**：文件 > 保存项目
-- **另存为**：文件 > 另存为
-- **打开项目**：文件 > 打开项目
-- **新建扩展**：文件 > 新建扩展
-
-### 积木库
-
-点击工具栏的积木库按钮可以：
-- 查看当前项目的所有积木
-- 在积木之间切换
-- 管理积木列表
-
-### 扩展设置
-
-点击项目设置按钮可以：
-- 设置扩展名称和 ID
-- 添加作者信息和许可证
-- 设置描述和颜色
-- 上传扩展图标和积木图标
+1. 左栏管理积木：新建、切换、上移、下移、删除。
+2. 中栏设置操作码和积木类型，添加/排序/编辑元素，Blockly 预览实时更新。
+3. 右栏编写积木实现；改过元素后可点「重置模板」重新生成参数声明。
+4. 顶栏「项目设定」里配置扩展名称、ID、颜色、图标等。
+5. 「文件 > 保存项目」保存 `.ext`，「文件 > 导出扩展」导出 `.js`。
 
 ## 项目结构
 
 ```
 Extendustry/
 ├── src/
-│   ├── components/           # React 组件
-│   ├── contexts/             # React 上下文
-│   ├── locales/              # 国际化文件
-│   ├── utils/                # 工具函数
-│   ├── App.jsx               # 主应用组件
-│   └── main.jsx              # React 入口
-├── public/                   # 静态资源
-├── online/                   # 构建输出
-├── index.html                # HTML 模板
-├── package.json              # 项目配置
-├── vite.config.js            # Vite 配置
-└── README.md                 # 项目说明
+│   ├── App.jsx                  # 三栏工作台布局
+│   ├── app/                     # 主题
+│   ├── shared/                  # 国际化、消息反馈、工具
+│   └── features/
+│       ├── project/             # 状态、reducer、文件读写、顶栏、设定对话框
+│       ├── blocks/              # 积木库、积木设置、元素编辑、Blockly 预览
+│       └── code/                # 代码面板、代码模板、扩展生成
+├── docs/DESIGN.md               # 项目设计、数据模型、布局、架构与路线图
+├── public/                      # 静态资源（Blockly 媒体、标题、循环图标）
+├── online/                      # GitHub Pages 使用的构建产物
+├── index.html
+├── vite.config.js
+└── package.json
 ```
 
-## 项目文件格式
+## 文档
 
-Extendustry 使用 `.ext` 格式保存项目文件：
-
-```json
-{
-  "version": "1.0",
-  "extensionName": "My Extension",
-  "extensionSettings": {
-    "extensionName": "My Extension",
-    "extensionId": "myExtension",
-    "author": "Extendustry",
-    "license": "MIT",
-    "description": "",
-    "color1": "#66CCFF",
-    "extensionIcon": "",
-    "blockIcon": ""
-  },
-  "blocks": [...],
-  "savedAt": "2026-03-07T..."
-}
-```
+- [docs/DESIGN.md](docs/DESIGN.md) — 项目目标、数据模型、工作台布局、架构设计、功能规划与开发规范。
+- [README.md](README.md) — English README.
 
 ## 许可证
 
