@@ -26,11 +26,6 @@
     "typescript": "^5.9.3",
     "vite": "^4.3.9"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  },
   "engines": {
     "node": ">=22"
   }
